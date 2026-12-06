@@ -3,31 +3,52 @@
 <head>
   <title>Bookmark Manager</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; line-height: 1.6; }
-    form { margin-bottom: 24px; display: flex; gap: 8px; }
-    input { flex: 1; padding: 8px; }
-    button { padding: 8px 14px; }
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; line-height: 1.6; }
+    form { margin-bottom: 24px; display: flex; gap: 8px; align-items: center; }
+    input, select { padding: 8px; }
+    input[type="text"], input[type="url"] { flex: 1; }
+    button { padding: 8px 14px; cursor: pointer; }
     ul { list-style: none; padding: 0; }
-    li { padding: 10px; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; }
+    li { padding: 10px; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     a { color: #007bff; text-decoration: none; }
+    .priority-badge { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; margin-left: 8px; }
+    .item-actions { display: flex; gap: 8px; align-items: center; }
   </style>
 </head>
 <body>
   <h1>My Bookmarks</h1>
 
-  <form action="/add" method="post">
+  <form id="feature_submission_form" class="feature_submission_form" action="/add" method="post">
     <input type="text" name="title" placeholder="Title" required>
     <input type="url" name="url" placeholder="https://example.com" required>
+    <select name="priority" id="priority" aria-label="Priority">
+      <option value="1">Priority 1</option>
+      <option value="2">Priority 2</option>
+      <option value="3">Priority 3</option>
+    </select>
     <button type="submit">Add</button>
   </form>
 
-  <ul>
-    {% for bookmark in bookmarks %}
+  <ul id="feature_list_view" class="feature_list_view">
+    {% for bookmark in (bookmarks if bookmarks is defined and bookmarks else (features if features is defined and features else [])) %}
       <li>
-        <a href="{{ bookmark.url }}" target="_blank">{{ bookmark.title }}</a>
-        <form action="/delete/{{ bookmark.id }}" method="post" style="display:inline; margin:0;">
-          <button type="submit">Delete</button>
-        </form>
+        <div>
+          <a href="{{ bookmark.url or bookmark.description or '#' }}" target="_blank">{{ bookmark.title or bookmark.name }}</a>
+          <span class="priority-badge">Priority: {{ bookmark.priority if (bookmark.priority is defined and bookmark.priority is not none) else 1 }}</span>
+        </div>
+        <div class="item-actions">
+          <form action="/edit/{{ bookmark.id }}" method="post" style="display:flex; gap:4px; margin:0;">
+            <select name="priority" aria-label="Update Priority">
+              <option value="1" {% if bookmark.priority == 1 or bookmark.priority == '1' %}selected{% endif %}>Priority 1</option>
+              <option value="2" {% if bookmark.priority == 2 or bookmark.priority == '2' %}selected{% endif %}>Priority 2</option>
+              <option value="3" {% if bookmark.priority == 3 or bookmark.priority == '3' %}selected{% endif %}>Priority 3</option>
+            </select>
+            <button type="submit">Edit</button>
+          </form>
+          <form action="/delete/{{ bookmark.id }}" method="post" style="display:inline; margin:0;">
+            <button type="submit">Delete</button>
+          </form>
+        </div>
       </li>
     {% else %}
       <li>No bookmarks yet.</li>
